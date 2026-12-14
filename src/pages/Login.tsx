@@ -26,6 +26,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isGithubLoading, setIsGithubLoading] = useState(false);
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -185,6 +186,15 @@ export default function Login() {
     }
   };
 
+  const handleGithubSignIn = async () => {
+    setIsGithubLoading(true);
+    try {
+      await signIn("github", { callbackUrl: from });
+    } finally {
+      setIsGithubLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setEmailError("");
@@ -272,7 +282,9 @@ export default function Login() {
                 Email
               </label>
               <div className="relative">
-                <Mail className={`absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 ${emailError ? "text-red-500" : "text-muted-foreground"}`} />
+                <Mail
+                  className={`absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 ${emailError ? "text-red-500" : "text-muted-foreground"}`}
+                />
                 <Input
                   id="email"
                   type="email"
@@ -287,7 +299,9 @@ export default function Login() {
                   aria-invalid={!!emailError}
                 />
               </div>
-              {emailError && <p className="text-sm text-red-500 mt-1">{emailError}</p>}
+              {emailError && (
+                <p className="text-sm text-red-500 mt-1">{emailError}</p>
+              )}
             </div>
 
             <div
@@ -298,7 +312,9 @@ export default function Login() {
                 Password
               </label>
               <div className="relative">
-                <Lock className={`absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 ${passwordError ? "text-red-500" : "text-muted-foreground"}`} />
+                <Lock
+                  className={`absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 ${passwordError ? "text-red-500" : "text-muted-foreground"}`}
+                />
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
@@ -325,7 +341,9 @@ export default function Login() {
                   )}
                 </button>
               </div>
-              {passwordError && <p className="text-sm text-red-500 mt-1">{passwordError}</p>}
+              {passwordError && (
+                <p className="text-sm text-red-500 mt-1">{passwordError}</p>
+              )}
             </div>
 
             <div
@@ -341,7 +359,10 @@ export default function Login() {
                   onChange={(e) => {
                     const checked = e.target.checked;
                     setRememberMe(checked);
-                    localStorage.setItem("gitverse_remember_me", String(checked));
+                    localStorage.setItem(
+                      "gitverse_remember_me",
+                      String(checked),
+                    );
                   }}
                 />
                 <span className="text-muted-foreground">Remember me</span>
@@ -410,6 +431,19 @@ export default function Login() {
               </svg>
             )}
             Sign in with Google
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3 w-full flex items-center justify-center transition-transform active:scale-[0.99]"
+            onClick={handleGithubSignIn}
+            disabled={isGithubLoading || isGoogleLoading || isLoading}
+          >
+            {isGithubLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin mr-2" />
+            ) : null}
+            Sign in with GitHub
           </Button>
 
           <div className="mt-6 text-center text-sm text-muted-foreground">
